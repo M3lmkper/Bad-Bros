@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أصدقاء السوء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15110f;--pan:#211c19;--line:#3a322d;--tx:#f1ece4;--mu:#a39a90;--red:#e03a2f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--tx);font:500 16px/1.6 Cairo,system-ui,sans-serif;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+#app{max-width:520px;margin:0 auto;padding:12px 0 40px}
+h1{font-weight:800;font-size:34px;margin:24px 0 4px;color:var(--red)}
+small,.mu{color:var(--mu)}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--tx);font:inherit}
+button{font:inherit;font-weight:800;padding:10px 16px;margin:4px 4px 4px 0;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--tx);cursor:pointer}
+button.go{background:var(--red);border-color:var(--red)}
+button.on{outline:2px solid var(--red)}
+button:disabled{opacity:.35}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fff}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.pl{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.pl.t{border-color:var(--red)}
+.ys{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.c{padding:2px 8px;border-radius:6px;background:#2d2621;font-size:13px;border:1px solid var(--line)}
+.c.s{border-color:var(--red);color:#ffb3ad}
+.box{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.log{font-size:13px;color:var(--mu)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// الصق هنا إعدادات مشروع Firebase الخاص بك (انظر الشرح)
+const CFG={apiKey:"AIzaSyCZnwwDnDA6v32EZhNRfSaoHhCk5MqAkBw",authDomain:"omar-47f60.firebaseapp.com",databaseURL:"https://omar-47f60-default-rtdb.europe-west1.firebasedatabase.app",projectId:"omar-47f60",appId:"1:615624242591:web:2af8c599bfabc7063e79aa"};
+
+const N=['الشخصوني','دراما كوين','ملك التصعيد','السوسة الخسخوسة','أبو وجهين','الملقوفة','التوكسيك','المدرعم'];
+const SP=[3,3,2,4,2,3,2,3],PER={2:16,3:16,4:16,5:12,6:10},OUT={2:[3,4,5,6],3:[3,4]};
+const uid=localStorage.u||(localStorage.u=Math.random().toString(36).slice(2,10));
+let room=null,S=null,ref=null,ui={opp:null,card:null,cl:null},db=null;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>Math.random()*n|0;
+const nm=(s,i)=>s.pl[i].n;
+const chip=c=>`<span class="c${c.p?' s':''}">${N[c.c]}</span>`;
+
+/* ---------- منطق اللعبة ---------- */
+function newS(n){return{ph:'lobby',host:uid,pl:[{id:uid,n,h:[],y:[],sc:0}],M:3,pd:0,mode:'pro',turn:0,prev:-1,rnd:null,pend:null,forced:null,log:[],res:null,ch:[]}}
+function deal(s){const n=s.pl.length,out=OUT[n]||[];let d=[],id=0;s.ch=[];
+ for(let c=0;c<8;c++){if(out.includes(c))continue;s.ch.push(c);for(let k=0;k<8;k++)d.push({i:id++,c,p:(k<SP[c]&&s.mode=='pro')?1:0})}
+ d.sort(()=>Math.random()-.5);
+ s.pl.forEach(p=>{p.h=d.splice(0,PER[n]);p.y=[]});
+ Object.assign(s,{ph:'play',turn:rnd(n),prev:-1,rnd:null,pend:null,forced:null,res:null,log:[]})}
+function chk(s){const L=[];s.pl.forEach((p,i)=>{const c={};p.y.forEach(x=>c[x.c]=(c[x.c]||0)+1);if(Object.values(c).some(v=>v>=4))L.push(i)});if(L.length){end(s,L);return 1}}
+function end(s,L){const P=s.pl,m=Math.min(...P.map((p,i)=>L.includes(i)?99:p.y.length));
+ const W=m<99?P.map((p,i)=>i).filter(i=>!L.includes(i)&&P[i].y.length==m):[];
+ L.forEach(i=>P[i].sc++);W.forEach(i=>P[i].sc--);
+ Object.assign(s,{res:{L,W},pd:s.pd+1,ph:'me',pend:null,rnd:null})}
+function fin(s){if(chk(s))return;if(!s.pl[s.turn].h.length)end(s,[s.turn])}
+function play(s,opp,id,cl){const p=s.pl[s.turn];if(s.forced!=null)id=s.forced;
+ const ix=p.h.findIndex(c=>c.i==id);if(ix<0)return;
+ if(s.pl.length>2&&opp==s.prev)return;if(opp==s.turn||!s.pl[opp])return;
+ s.rnd={o:s.turn,t:opp,card:p.h.splice(ix,1)[0],cl};s.forced=null}
+function guess(s,g){const r=s.rnd,o=r.o,t=r.t,k=r.card,ok=g==(k.c==r.cl),sp=k.p&&s.mode=='pro',P=s.pl;
+ let L=ok?o:t;if(sp&&k.c==2&&ok)L=t;
+ const win=L!=o;s.prev=t;s.rnd=null;s.turn=L;
+ s.log.unshift(`${nm(s,o)} ادّعى ${N[r.cl]} والبطاقة ${N[k.c]}${sp?' (مميزة)':''}؛ ${nm(s,t)} قال ${g?'صح':'خطأ'} فخسر ${nm(s,L)}`);
+ if(sp&&k.c==6&&!win){const c=P.map((_,i)=>i).filter(i=>i!=o&&i!=t);
+  if(c.length>1){s.pend={k:'tox',w:o,card:k,c};return}
+  P[c.length?c[0]:L].y.push(k)}
+ else P[L].y.push(k);
+ if(chk(s))return;
+ let q=null;
+ if(sp){
+  if(k.c==0&&win&&P.some((p,i)=>i!=o&&p.h.length))q={k:'sha',w:o};
+  if(k.c==1&&win&&P[o].y.length)q={k:'dra',w:o};
+  if(k.c==5&&win&&P[t].h.length)q={k:'mal',w:o,t};
+  if(k.c==7&&P[L].h.length)q={k:'mud',w:L};
+  if(k.c==4)P.forEach((p,i)=>{if(i==o||i==t)return;
+   if(win){if(p.h.length)p.y.push(p.h.splice(rnd(p.h.length),1)[0])}
+   else if(p.y.length)p.h.push(p.y.splice(rnd(p.y.length),1)[0])})}
+ if(q)s.pend=q;else fin(s)}
+function ans(s,v){const q=s.pend,P=s.pl;if(!q)return;s.pend=null;
+ if(q.k=='tox')P[v].y.push(q.card);
+ else if(q.k=='sha'){const h=P[v].h;if(h.length)P[q.w].h.push(h.splice(rnd(h.length),1)[0])}
+ else if(q.k=='dra')P[q.w].h.push(P[q.w].y.splice(v,1)[0]);
+ else if(q.k=='mal')s.forced=+v;
+ else if(q.k=='mud'){const h=P[q.w].h,i=h.findIndex(c=>c.i==v);if(i>=0)P[q.w].y.push(h.splice(i,1)[0])}
+ fin(s)}
+
+/* ---------- الاتصال ---------- */
+const act=f=>ref.transaction(r=>{if(r===null)return null;const s=JSON.parse(r);f(s);return JSON.stringify(s)});
+function listen(code){room=code;ref=db.ref('rooms/'+code);ref.on('value',sn=>{S=sn.val()?JSON.parse(sn.val()):null;R()})}
+
+/* ---------- الواجهة ---------- */
+const meIx=()=>S?S.pl.findIndex(p=>p.id==uid):-1;
+function home(){return`<h1>أصدقاء السوء</h1><p class=mu>لعبة خداع وتخمين من 2 إلى 6 لاعبين.</p>
+${CFG.apiKey?'':'<div class=box>لم تُضبط إعدادات Firebase بعد. افتح الملف وعدّل CFG.</div>'}
+<input id=nm placeholder="اسمك" maxlength=14 value="${esc(localStorage.n||'')}">
+<button class=go data-a=new>إنشاء غرفة</button>
+<div class=box><input id=cd placeholder="رمز الغرفة" maxlength=4 style="text-transform:uppercase"><button data-a=join>انضمام</button></div><p id=er class=mu></p>`}
+function lobby(i){const h=S.host==uid;
+ return`<div class=top><b>الغرفة ${room}</b><small>شارك الرمز مع أصدقائك</small></div>
+<div class=box>${S.pl.map(p=>esc(p.n)).join('، ')}<br><small>${S.pl.length} لاعبين</small></div>
+${i<0?'<button class=go data-a=join2>ادخل الغرفة</button>':''}
+${h?`<div class=box>عدد المباريات<select data-a=M>${[1,3,5,7].map(x=>`<option ${S.M==x?'selected':''}>${x}</option>`).join('')}</select>
+الطور<select data-a=mode><option value=pro ${S.mode=='pro'?'selected':''}>احترافي</option><option value=easy ${S.mode=='easy'?'selected':''}>سهل</option></select></div>
+<button class=go data-a=start ${S.pl.length<2?'disabled':''}>ابدأ اللعب</button>`:'<p class=mu>بانتظار المضيف ليبدأ…</p>'}`}
+function over(i){const P=S.pl,r=S.res,mx=Math.max(...P.map(p=>p.sc)),mn=Math.min(...P.map(p=>p.sc)),done=S.pd>=S.M&&P.filter(p=>p.sc==mx).length==1;
+ let h=`<h1>${done?'نهاية البطولة':'نهاية المباراة '+S.pd}</h1><div class=box>الخاسر: ${r.L.map(j=>esc(P[j].n)).join('، ')}<br>الفائز: ${r.W.length?r.W.map(j=>esc(P[j].n)).join('، '):'لا أحد'}</div>
+<div class=box>${P.map(p=>`${esc(p.n)}: ${p.sc}`).join('<br>')}<br><small>الرصيد: الخسارة +1 والفوز −1</small></div>`;
+ if(done)h+=`<div class=box>خاسر البطولة: ${P.filter(p=>p.sc==mx).map(p=>esc(p.n)).join('، ')}<br>الفائز: ${P.filter(p=>p.sc==mn).map(p=>esc(p.n)).join('، ')}</div>`;
+ else if(S.host==uid)h+=`<button class=go data-a=next>${S.pd>=S.M?'مباراة إضافية':'المباراة التالية'}</button>`;
+ else h+='<p class=mu>بانتظار المضيف…</p>';
+ return h}
+function prompt(q,i){const P=S.pl,b=(v,t)=>`<button data-a=a data-v="${v}">${t}</button>`;let h='<p><b>اختر:</b></p>';
+ if(q.k=='tox')h+=q.c.map(j=>b(j,esc(P[j].n))).join('');
+ if(q.k=='sha')h+=P.map((p,j)=>j!=i&&p.h.length?b(j,esc(p.n)+' ('+p.h.length+')'):'').join('');
+ if(q.k=='dra')h+=P[i].y.map((c,j)=>b(j,N[c.c])).join('');
+ if(q.k=='mal')h+='<p class=mu>بطاقات خصمك:</p>'+P[q.t].h.map(c=>b(c.i,N[c.c]+(c.p?' ★':''))).join('');
+ if(q.k=='mud')h+='<p class=mu>ضع بطاقة إضافية من يدك:</p>'+P[i].h.map(c=>b(c.i,N[c.c])).join('');
+ return h}
+function game(i){const P=S.pl,q=S.pend,r=S.rnd,my=S.turn==i&&!q&&!r;
+ let h=`<div class=top><b>${room}</b><small>${P.map(p=>esc(p.n)+' '+p.sc).join(' · ')}</small></div>`;
+ P.forEach((p,j)=>{h+=`<div class="pl${S.turn==j?' t':''}"><b>${esc(p.n)}</b>${j==i?' (أنت)':''} <small>اليد ${p.h.length}</small><div class=ys>${p.y.map(chip).join('')||'<small>ساحة فارغة</small>'}</div></div>`});
+ let ap='';
+ if(q)ap=q.w==i?prompt(q,i):`<p>بانتظار ${esc(P[q.w].n)}…</p>`;
+ else if(r)ap=r.t==i?`<p>${esc(P[r.o].n)} يقول إن بطاقته <b>${N[r.cl]}</b></p><button data-a=g data-v=1>صح</button><button data-a=g data-v=0>خطأ</button>`:`<p>${esc(P[r.t].n)} يخمّن الآن…</p>`;
+ else if(my){if(S.forced!=null)ui.card=S.forced;
+  ap=`<p><b>دورك</b>${S.forced!=null?' <small>(بطاقة مفروضة)</small>':''}</p>خصمك:<br>`+P.map((p,j)=>j==i?'':`<button data-a=o data-v=${j} class="${ui.opp==j?'on':''}" ${P.length>2&&j==S.prev?'disabled':''}>${esc(p.n)}</button>`).join('')
+  +'<br>ستقول إن البطاقة:<br>'+S.ch.map(c=>`<button data-a=l data-v=${c} class="${ui.cl==c?'on':''}">${N[c]}</button>`).join('')
+  +`<br><button class=go data-a=p ${ui.opp==null||ui.card==null||ui.cl==null?'disabled':''}>العب البطاقة</button>`}
+ else ap=`<p>الدور عند ${esc(P[S.turn].n)}</p>`;
+ h+=`<div class=box>${ap}</div>`;
+ h+=`<div class=box><small>يدك</small><div class=ys>${P[i].h.map(c=>my&&!q?`<button data-a=c data-v=${c.i} class="${ui.card==c.i?'on':''}" ${S.forced!=null&&S.forced!=c.i?'disabled':''}>${N[c.c]}${c.p?' ★':''}</button>`:`<span class="c${c.p?' s':''}">${N[c.c]}${c.p?' ★':''}</span>`).join('')}</div></div>`;
+ h+=`<div class=log>${S.log.slice(0,4).map(esc).join('<br>')}</div>`;
+ return h}
+function R(){const a=document.getElementById('app');
+ if(!ref){a.innerHTML=home();return}
+ if(!S){a.innerHTML='<p>جارٍ التحميل…</p>';return}
+ const i=meIx();a.innerHTML=S.ph=='lobby'?lobby(i):S.ph=='me'?over(i):game(i)}
+
+document.addEventListener('change',e=>{const a=e.target.dataset.a;if(!a)return;const v=e.target.value;
+ if(a=='M')act(s=>{s.M=+v});if(a=='mode')act(s=>{s.mode=v})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName=='SELECT')return;
+ const a=b.dataset.a,v=b.dataset.v,g=id=>document.getElementById(id);
+ if(a=='new'||a=='join'){const n=(g('nm').value||'').trim()||'لاعب';localStorage.n=n;
+  if(!db){g('er')?(g('er').textContent='أضف إعدادات Firebase أولاً'):0;return}
+  if(a=='new'){const c=Math.random().toString(36).slice(2,6).toUpperCase();db.ref('rooms/'+c).set(JSON.stringify(newS(n))).then(()=>listen(c))}
+  else{const c=(g('cd').value||'').trim().toUpperCase();db.ref('rooms/'+c).once('value').then(sn=>{
+   if(!sn.exists()){g('er').textContent='لا توجد غرفة بهذا الرمز';return}
+   listen(c);act(s=>{if(s.ph=='lobby'&&s.pl.length<6&&!s.pl.some(p=>p.id==uid))s.pl.push({id:uid,n,h:[],y:[],sc:0})})})}return}
+ if(a=='join2')return act(s=>{if(s.ph=='lobby'&&s.pl.length<6&&!s.pl.some(p=>p.id==uid))s.pl.push({id:uid,n:localStorage.n||'لاعب',h:[],y:[],sc:0})});
+ if(a=='start'||a=='next')return act(s=>{if(s.host==uid)deal(s)});
+ if(a=='o'){ui.opp=+v;return R()}if(a=='c'){ui.card=+v;return R()}if(a=='l'){ui.cl=+v;return R()}
+ if(a=='p'){const o=ui.opp,c=ui.card,l=ui.cl;ui={opp:null,card:null,cl:null};
+  return act(s=>{if(s.pl[s.turn].id==uid&&!s.rnd&&!s.pend&&s.ph=='play')play(s,o,c,l)})}
+ if(a=='g')return act(s=>{if(s.rnd&&s.pl[s.rnd.t].id==uid)guess(s,+v)});
+ if(a=='a')return act(s=>{if(s.pend&&s.pl[s.pend.w].id==uid)ans(s,+v)})});
+
+if(CFG.apiKey){firebase.initializeApp(CFG);db=firebase.database()}
+R();
+</script>
+</body>
+</html>
