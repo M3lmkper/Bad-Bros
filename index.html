@@ -4,68 +4,116 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>أصدقاء السوء</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&family=Lalezar&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#15110f;--pan:#211c19;--line:#3a322d;--tx:#f1ece4;--mu:#a39a90;--red:#e03a2f}
-*{box-sizing:border-box}
-body{margin:0;background:var(--ink);color:var(--tx);font:500 16px/1.6 Cairo,system-ui,sans-serif;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
-#app{max-width:520px;margin:0 auto;padding:12px 0 40px}
-h1{font-weight:800;font-size:34px;margin:24px 0 4px;color:var(--red)}
-small,.mu{color:var(--mu)}
-input,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--tx);font:inherit}
-button{font:inherit;font-weight:800;padding:10px 16px;margin:4px 4px 4px 0;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--tx);cursor:pointer}
-button.go{background:var(--red);border-color:var(--red)}
-button.on{outline:2px solid var(--red)}
+:root{--gold:#e0a93a;--red:#b8322a;--tx:#f6ead2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--tx);font:500 15px/1.5 Cairo,system-ui,sans-serif;background:#2a1411;background:repeating-conic-gradient(#35170f 0 25%,#2a1411 0 50%) 0 0/34px 34px;min-height:100vh;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
+#app{max-width:520px;margin:0 auto;padding-bottom:30px}
+h1,.lz{font:400 40px Lalezar,Cairo;color:var(--gold);text-shadow:2px 3px 0 var(--red);margin:14px 0 4px;text-align:center}
+.lamps{display:flex;justify-content:center;gap:26px;height:34px}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #8c2d22;background:#1e0f0c;color:var(--tx);font:inherit}
+button{font:400 17px Lalezar,Cairo;padding:8px 18px;margin:4px 3px;border-radius:10px;border:2px solid #8c2d22;background:#3a1d16;color:var(--tx);cursor:pointer}
+button.go{background:var(--gold);color:#2a1411;border-color:#7a4b12}
+button.on{outline:3px solid var(--gold)}
 button:disabled{opacity:.35}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fff}
-.top{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
-.pl{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
-.pl.t{border-color:var(--red)}
-.ys{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.c{padding:2px 8px;border-radius:6px;background:#2d2621;font-size:13px;border:1px solid var(--line)}
-.c.s{border-color:var(--red);color:#ffb3ad}
-.box{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
-.log{font-size:13px;color:var(--mu)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff}
+.box{background:#1e0f0cdd;border:2px solid #8c2d22;border-radius:14px;padding:10px 12px;margin:10px 0}
+.top{display:flex;justify-content:space-between;gap:6px;font-size:13px;align-items:center}
+.sc{display:flex;gap:6px;flex-wrap:wrap}
+.sc b{background:#1e0f0c;border-radius:10px;padding:0 8px;font-weight:500}
+.tbl{position:relative;height:min(62vh,480px);min-height:410px;margin:10px 4px 14px;border-radius:50%/44%;background:radial-gradient(#7a4f2c,#59371f 75%);border:4px solid var(--gold);box-shadow:0 0 0 6px #8c2d22,inset 0 0 40px #0008}
+.seat{position:absolute;transform:translate(-50%,-50%);width:112px;text-align:center;z-index:2}
+.seat.me{width:170px}
+.av{width:46px;height:46px;margin:0 auto;border-radius:50%;overflow:hidden;border:3px solid var(--gold);background:#000}
+.av svg{display:block;width:100%;height:100%}
+.seat.t .av{border-color:#ff5a3c;box-shadow:0 0 0 4px #ff5a3c66;animation:pu 1.4s infinite}
+.nm{font:400 15px Lalezar,Cairo;display:block;text-shadow:0 1px 3px #000;line-height:1.2}
+.nm small{font:500 11px Cairo;opacity:.8}
+.yd{display:flex;flex-wrap:wrap;justify-content:center;margin-top:3px;padding-inline-start:10px}
+.yd img{width:26px;margin-inline-start:-10px;border-radius:3px;box-shadow:0 1px 3px #000;cursor:zoom-in}
+.bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:150px;background:#fff6dd;color:#2a1411;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:800;box-shadow:0 2px 6px #000a;animation:po .25s;z-index:9;margin-bottom:2px}
+.bub.dn{bottom:auto;top:100%;margin:2px 0 0}.bub.bl{left:0;transform:none}.bub.br{left:auto;right:0;transform:none}
+.ctr{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:44%;text-align:center;font-size:13px;z-index:1}
+.ctr svg{width:54px;animation:dr .4s}
+.hand{display:flex;gap:8px;overflow-x:auto;padding:16px 4px 10px}
+.hc{width:78px;flex:none;border-radius:6px;transition:transform .2s;cursor:pointer;box-shadow:0 2px 5px #000}
+.hc.on{transform:translateY(-12px) scale(1.06);outline:3px solid var(--gold)}.hc.dim{opacity:.35}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 4px}
+.chip .av{width:22px;height:22px;border-width:1px;margin:0}
+.th{width:60px;border-radius:5px;margin:3px;cursor:pointer;box-shadow:0 1px 4px #000}
+.log{font-size:12px;opacity:.75}
+#fx,#zoom{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:#000a}
+#fx{pointer-events:none;background:#0006}
+.fl{width:190px;height:253px;position:relative;transform-style:preserve-3d;animation:fl .9s ease forwards}
+.fl>*{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;border-radius:12px}
+.fl .ft{transform:rotateY(180deg)}
+#zoom img{max-width:88vw;max-height:84vh;border-radius:14px}
+@keyframes pu{50%{box-shadow:0 0 0 8px #ff5a3c22}}
+@keyframes po{from{transform:translateX(-50%) scale(.4);opacity:0}}
+@keyframes dr{from{transform:translateY(-30px) scale(1.4);opacity:0}}
+@keyframes fl{from{transform:rotateY(0) scale(.6)}to{transform:rotateY(180deg) scale(1)}}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"></div><div id="fx"></div><div id="zoom"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-// الصق هنا إعدادات مشروع Firebase الخاص بك (انظر الشرح)
 const CFG={apiKey:"AIzaSyCZnwwDnDA6v32EZhNRfSaoHhCk5MqAkBw",authDomain:"omar-47f60.firebaseapp.com",databaseURL:"https://omar-47f60-default-rtdb.europe-west1.firebasedatabase.app",projectId:"omar-47f60",appId:"1:615624242591:web:2af8c599bfabc7063e79aa"};
 
-const N=['الشخصوني','دراما كوين','ملك التصعيد','السوسة الخسخوسة','أبو وجهين','الملقوفة','التوكسيك','المدرعم'];
+const N=['الشخصوني','دراما كوين','ملك الأفورة','الحرباية','أبو وشّين','الحشرية','التوكسيك','الغشيم'];
+const Q=['انت قصدك عليّا بالكلام ده ولا إيه؟','أنا طول عمري مظلومة ومحدش حاسس بيا!','والله حصلت قدامي بس كانت أكبر من كده بكتير!','أنا مشكلتي طيبتي الزايدة والله!','مش قصدي أوقّع بينكم، بس لازم تعرف!','أنا مش بتدخل.. أنا بس بطمّن عليك!','دي مشكلتك انت، مش مشكلتي!','يا صابت يا خابت.. المهم الدخلة!'];
+const PH={cl:['أنا هلعب {X}','دي {X} يا جماعة','{X} طبعاً، مفيش كلام'],tr:['واثق فيك','ماشي، مصدّقك','على مسؤوليتك'],db:['إنت كداب!','ماتضحكش عليّا','شكلك بتألّف'],ok:['مسكتك!','قلبي كان حاسس','دي مكشوفة يا صاحبي'],cg:['كشفتني!','حظك حلو المرة دي','يوم لك ويوم عليك'],bad:['طلع صادق؟ يا نهار أبيض!','ضحكت عليّا!','أسأت الظن فيك'],win:['أنا فزت']};
 const SP=[3,3,2,4,2,3,2,3],PER={2:16,3:16,4:16,5:12,6:10},OUT={2:[3,4,5,6],3:[3,4]};
+const BG=['#d9b98a','#f2c98a','#b8863e','#c9b27a','#26324a','#c98a5a','#e9b08a','#d46a4a'];
+const BD='<path d="M6 60c2-13 12-17 24-17s22 4 24 17z" fill="';
+const AV=[
+BD+'#7f9c8c"/><ellipse cx=30 cy=27 rx=11 ry=13 fill="#e2aa7d"/><path d="M18 24c0-12 8-15 14-14 7 1 10 6 10 14-3-6-8-8-12-7-5 0-9 3-12 7z" fill="#2b221d"/><path d="M22 22l6 2M38 22l-6 2" stroke="#2b221d" stroke-width=2 /><circle cx=26 cy=27 r=1.6 fill="#222"/><circle cx=34 cy=27 r=1.6 fill="#222"/><path d="M25 36q5-3 10 0" stroke="#4a2c1d" stroke-width=3 fill=none />',
+BD+'#6c97bb"/><circle cx=19 cy=20 r=7 fill="#5a3a26"/><circle cx=41 cy=20 r=7 fill="#5a3a26"/><circle cx=30 cy=14 r=9 fill="#5a3a26"/><ellipse cx=30 cy=28 rx=11 ry=13 fill="#e8ab86"/><path d="M19 17q11-8 22 0v4q-11-6-22 0z" fill="#5a3a26"/><path d="M22 10l8 5-8 5zM38 10l-8 5 8 5z" fill="#e24d5e"/><circle cx=26 cy=28 r=1.7 fill="#222"/><circle cx=34 cy=28 r=1.7 fill="#222"/><path d="M25 38q5-4 10 0" stroke="#8a3b3b" stroke-width=2 fill=none/><path d="M24 31v6M36 31v6" stroke="#7fc3ea" stroke-width=2 stroke-linecap=round/>',
+BD+'#f1e6c8"/><ellipse cx=30 cy=28 rx=12 ry=13 fill="#e0a077"/><path d="M17 20q13-14 26 0z" fill="#f4efe2"/><path d="M19 19h22" stroke="#c9b98f" stroke-width=1.5/><circle cx=25.5 cy=27 r=1.7 fill="#222"/><circle cx=34.5 cy=27 r=1.7 fill="#222"/><path d="M21 33q4-4 9-1 5-3 9 1-4 3-9 1-5 2-9-1z" fill="#2b221d"/><path d="M24 36q6 7 12 0z" fill="#7a1f1f"/>',
+BD+'#8e9a3f"/><ellipse cx=30 cy=28 rx=17 ry=20 fill="#e9c1c6"/><path d="M14 30q2 18 16 20 14-2 16-20-4 12-16 12S18 42 14 30z" fill="#d9a8b5"/><ellipse cx=30 cy=29 rx=10.5 ry=12.5 fill="#e8b48c"/><circle cx=26 cy=28 r=2 fill="#4a2c1d"/><circle cx=34 cy=28 r=2 fill="#4a2c1d"/><path d="M26 35q4 3 8 0" stroke="#a0524a" stroke-width=1.8 fill=none/>',
+'<rect width=30 height=60 fill="#26324a"/><rect x=30 width=30 height=60 fill="#e9c46a"/>'+BD+'#2c2c34"/><path d="M30 43l6 17h-6z" fill="#fff"/><ellipse cx=30 cy=27 rx=11 ry=13 fill="#d9a07a"/><path d="M19 22q11-14 22 0-4-5-11-5-7 0-11 5z" fill="#3a2a22"/><path d="M21 24l7 2" stroke="#222" stroke-width=2/><circle cx=25 cy=28 r=1.7 fill="#222"/><circle cx=35 cy=28 r=1.7 fill="#222"/><path d="M24 37h6" stroke="#222" stroke-width=2/><path d="M30 37q4 4 7-1" stroke="#222" stroke-width=2 fill=none/>',
+BD+'#2d2d2f"/><ellipse cx=30 cy=28 rx=16 ry=19 fill="#d94f4f"/><path d="M14 28q3 16 16 18 13-2 16-18-6 14-16 14S20 42 14 28z" fill="#2aa6a0"/><ellipse cx=30 cy=29 rx=10.5 ry=12.5 fill="#deaa7e"/><circle cx=26 cy=27 r=2.6 fill="#fff"/><circle cx=34 cy=27 r=2.6 fill="#fff"/><circle cx=26 cy=27 r=1.2 fill="#222"/><circle cx=34 cy=27 r=1.2 fill="#222"/><ellipse cx=30 cy=36 rx=3 ry=3.6 fill="#7a1f1f"/>',
+BD+'#8fb1d1"/><ellipse cx=30 cy=28 rx=11 ry=13 fill="#e6ac84"/><path d="M17 22q13-14 26 0l-3 3q-10-6-20 0z" fill="#e0867a"/><circle cx=20 cy=19 r=2.5 fill="#f2c14e"/><circle cx=28 cy=15 r=2 fill="#3aa6a0"/><circle cx=38 cy=19 r=2.4 fill="#f2c14e"/><path d="M22 27h7M31 27h7" stroke="#222" stroke-width=2/><path d="M25 36q6 3 11-2" stroke="#9a4a3a" stroke-width=2 fill=none/><circle cx=18 cy=34 r=3 fill=none stroke="#f2c14e" stroke-width=1.4/><circle cx=42 cy=34 r=3 fill=none stroke="#f2c14e" stroke-width=1.4/>',
+BD+'#d9362b"/><ellipse cx=30 cy=28 rx=11 ry=13 fill="#e3a67b"/><path d="M18 22q12-14 24 0z" fill="#2f3b52"/><path d="M42 21h9v3h-9z" fill="#2f3b52"/><circle cx=26 cy=28 r=2.2 fill="#222"/><circle cx=34 cy=28 r=2.2 fill="#222"/><path d="M22 24l5 1M38 24l-5 1" stroke="#222" stroke-width=1.6/><path d="M23 34q7 9 14 0z" fill="#7a1f1f"/>'];
+const avs=(a,c)=>`<div class="av ${c||''}"><svg viewBox="0 0 60 60"><rect width=60 height=60 fill="${BG[a]}"/>${AV[a]}</svg></div>`;
+const BACK='<svg viewBox="0 0 240 320"><rect width=240 height=320 rx=18 fill="#0d0b0a"/><rect x=12 y=12 width=216 height=296 rx=10 fill=none stroke="#c8332b" stroke-width=3 /><rect x=22 y=22 width=196 height=276 rx=6 fill=none stroke="#6e221d"/><path d="M12 12h30l-30 30zM228 12h-30l30 30zM12 308h30l-30-30zM228 308h-30l30-30z" fill="#c8332b"/><path d="M120 50l80 110-80 110-80-110z" fill="#1a1311" stroke="#c8332b" stroke-width=2 /><text x=120 y=156 text-anchor="middle" font-size=26 font-weight=500 fill="#e8473d" font-family="Lalezar,Cairo">أصدقاء</text><text x=120 y=188 text-anchor="middle" font-size=26 font-weight=500 fill="#e8473d" font-family="Lalezar,Cairo">السوء</text></svg>';
+const LAMP='<svg width=20 viewBox="0 0 24 40"><path d="M12 0v8" stroke="#e0a93a" stroke-width=2 /><path d="M7 8h10l3 6v12l-3 6H7l-3-6V14z" fill="#b8322a" stroke="#e0a93a" stroke-width=1.5 /><path d="M12 12v16M8 18h8" stroke="#e0a93a" stroke-width=1 /><circle cx=12 cy=20 r=3 fill="#ffd36a"/></svg>';
+
 const uid=localStorage.u||(localStorage.u=Math.random().toString(36).slice(2,10));
-let room=null,S=null,ref=null,ui={opp:null,card:null,cl:null},db=null;
+let room=null,S=null,ref=null,db=null,busy=0,ui={opp:null,card:null,cl:null},bubs={},seenS=null,seenR=null;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const rnd=n=>Math.random()*n|0;
-const nm=(s,i)=>s.pl[i].n;
-const chip=c=>`<span class="c${c.p?' s':''}">${N[c.c]}</span>`;
+const rnd=n=>Math.random()*n|0,pick=a=>a[rnd(a.length)],nm=(s,i)=>s.pl[i].n;
+const img=c=>`c${c.c}-${c.p?'s':'m'}.webp`;
+const thumb=(c,a,v,x)=>`<img class="th" src="${img(c)}" alt="${N[c.c]}" data-a="${a}" data-v="${v}" ${x||''}>`;
 
 /* ---------- منطق اللعبة ---------- */
-function newS(n){return{ph:'lobby',host:uid,pl:[{id:uid,n,h:[],y:[],sc:0}],M:3,pd:0,mode:'pro',turn:0,prev:-1,rnd:null,pend:null,forced:null,log:[],res:null,ch:[]}}
+function say(s,i,t){s.say=(s.say||[]).slice(-6);s.say.push({i,t,id:s.sid=(s.sid||0)+1})}
+function newS(n,a){return{ph:'lobby',host:uid,pl:[{id:uid,n,a,h:[],y:[],sc:0}],M:3,pd:0,mode:'pro',turn:0,prev:-1,rnd:null,pend:null,forced:null,hir:null,say:[],sid:0,rid:0,res:null,ch:[]}}
 function deal(s){const n=s.pl.length,out=OUT[n]||[];let d=[],id=0;s.ch=[];
  for(let c=0;c<8;c++){if(out.includes(c))continue;s.ch.push(c);for(let k=0;k<8;k++)d.push({i:id++,c,p:(k<SP[c]&&s.mode=='pro')?1:0})}
  d.sort(()=>Math.random()-.5);
  s.pl.forEach(p=>{p.h=d.splice(0,PER[n]);p.y=[]});
- Object.assign(s,{ph:'play',turn:rnd(n),prev:-1,rnd:null,pend:null,forced:null,res:null,log:[]})}
+ Object.assign(s,{ph:'play',turn:rnd(n),prev:-1,rnd:null,pend:null,forced:null,hir:null,res:null,say:[],rev:null})}
 function chk(s){const L=[];s.pl.forEach((p,i)=>{const c={};p.y.forEach(x=>c[x.c]=(c[x.c]||0)+1);if(Object.values(c).some(v=>v>=4))L.push(i)});if(L.length){end(s,L);return 1}}
 function end(s,L){const P=s.pl,m=Math.min(...P.map((p,i)=>L.includes(i)?99:p.y.length));
  const W=m<99?P.map((p,i)=>i).filter(i=>!L.includes(i)&&P[i].y.length==m):[];
- L.forEach(i=>P[i].sc++);W.forEach(i=>P[i].sc--);
+ L.forEach(i=>P[i].sc++);W.forEach(i=>{P[i].sc--;say(s,i,pick(PH.win))});
  Object.assign(s,{res:{L,W},pd:s.pd+1,ph:'me',pend:null,rnd:null})}
 function fin(s){if(chk(s))return;if(!s.pl[s.turn].h.length)end(s,[s.turn])}
 function play(s,opp,id,cl){const p=s.pl[s.turn];if(s.forced!=null)id=s.forced;
- const ix=p.h.findIndex(c=>c.i==id);if(ix<0)return;
- if(s.pl.length>2&&opp==s.prev)return;if(opp==s.turn||!s.pl[opp])return;
- s.rnd={o:s.turn,t:opp,card:p.h.splice(ix,1)[0],cl};s.forced=null}
-function guess(s,g){const r=s.rnd,o=r.o,t=r.t,k=r.card,ok=g==(k.c==r.cl),sp=k.p&&s.mode=='pro',P=s.pl;
+ const ix=p.h.findIndex(c=>c.i==id);if(ix<0)return;let g=null;
+ if(s.hir){opp=s.hir.t;g=s.hir.g}else if(s.pl.length>2&&opp==s.prev)return;
+ if(opp==s.turn||!s.pl[opp])return;
+ s.rnd={o:s.turn,t:opp,g,card:p.h.splice(ix,1)[0],cl};s.forced=null;s.hir=null;
+ say(s,s.turn,`هاخدك إنت يا ${nm(s,opp)}.. `+pick(PH.cl).replace('{X}',N[cl]))}
+function guess(s,g){const r=s.rnd,o=r.o,t=r.t,gi=r.g!=null?r.g:t,k=r.card,ok=g==(k.c==r.cl),sp=k.p&&s.mode=='pro',P=s.pl;
  let L=ok?o:t;if(sp&&k.c==2&&ok)L=t;
  const win=L!=o;s.prev=t;s.rnd=null;s.turn=L;
- s.log.unshift(`${nm(s,o)} ادّعى ${N[r.cl]} والبطاقة ${N[k.c]}${sp?' (مميزة)':''}؛ ${nm(s,t)} قال ${g?'صح':'خطأ'} فخسر ${nm(s,L)}`);
+ s.rev={id:(s.rid=(s.rid||0)+1),c:k.c,p:sp?1:0};
+ say(s,gi,pick(g?PH.tr:PH.db)+' — '+pick(ok?PH.ok:PH.bad));
+ if(sp||ok)say(s,o,sp?Q[k.c]:pick(PH.cg));
  if(sp&&k.c==6&&!win){const c=P.map((_,i)=>i).filter(i=>i!=o&&i!=t);
   if(c.length>1){s.pend={k:'tox',w:o,card:k,c};return}
   P[c.length?c[0]:L].y.push(k)}
@@ -77,6 +125,7 @@ function guess(s,g){const r=s.rnd,o=r.o,t=r.t,k=r.card,ok=g==(k.c==r.cl),sp=k.p&
   if(k.c==1&&win&&P[o].y.length)q={k:'dra',w:o};
   if(k.c==5&&win&&P[t].h.length)q={k:'mal',w:o,t};
   if(k.c==7&&P[L].h.length)q={k:'mud',w:L};
+  if(k.c==3&&!win&&P.length>3&&P.some((p,i)=>i!=o&&p.h.length))q={k:'hir',w:o,a:[]};
   if(k.c==4)P.forEach((p,i)=>{if(i==o||i==t)return;
    if(win){if(p.h.length)p.y.push(p.h.splice(rnd(p.h.length),1)[0])}
    else if(p.y.length)p.h.push(p.y.splice(rnd(p.y.length),1)[0])})}
@@ -87,79 +136,103 @@ function ans(s,v){const q=s.pend,P=s.pl;if(!q)return;s.pend=null;
  else if(q.k=='dra')P[q.w].h.push(P[q.w].y.splice(v,1)[0]);
  else if(q.k=='mal')s.forced=+v;
  else if(q.k=='mud'){const h=P[q.w].h,i=h.findIndex(c=>c.i==v);if(i>=0)P[q.w].y.push(h.splice(i,1)[0])}
+ else if(q.k=='hir'){q.a.push(+v);if(q.a.length<3){s.pend=q;return}s.hir={t:q.a[1],g:q.a[2]};s.turn=q.a[0]}
  fin(s)}
 
 /* ---------- الاتصال ---------- */
 const act=f=>ref.transaction(r=>{if(r===null)return null;const s=JSON.parse(r);f(s);return JSON.stringify(s)});
-function listen(code){room=code;ref=db.ref('rooms/'+code);ref.on('value',sn=>{S=sn.val()?JSON.parse(sn.val()):null;R()})}
+function listen(code){room=code;seenS=seenR=null;ref=db.ref('rooms/'+code);ref.on('value',sn=>{S=sn.val()?JSON.parse(sn.val()):null;fxr();R()})}
+function fxr(){if(!S)return;const mx=Math.max(0,...(S.say||[]).map(x=>x.id));
+ if(seenS===null)seenS=mx;
+ (S.say||[]).filter(x=>x.id>seenS).forEach(x=>{bubs[x.i]={t:x.t,u:Date.now()+3600};setTimeout(R,3700)});seenS=mx;
+ const rv=S.rev?S.rev.id:0;if(seenR===null)seenR=rv;
+ if(rv>seenR){seenR=rv;const f=document.getElementById('fx');
+  f.innerHTML=`<div class=fl><div class=bk>${BACK}</div><img class=ft src="c${S.rev.c}-${S.rev.p?'s':'m'}.webp"></div>`;f.style.display='flex';setTimeout(()=>f.style.display='none',2800)}}
 
 /* ---------- الواجهة ---------- */
 const meIx=()=>S?S.pl.findIndex(p=>p.id==uid):-1;
-function home(){return`<h1>أصدقاء السوء</h1><p class=mu>لعبة خداع وتخمين من 2 إلى 6 لاعبين.</p>
-${CFG.apiKey?'':'<div class=box>لم تُضبط إعدادات Firebase بعد. افتح الملف وعدّل CFG.</div>'}
-<input id=nm placeholder="اسمك" maxlength=14 value="${esc(localStorage.n||'')}">
-<button class=go data-a=new>إنشاء غرفة</button>
-<div class=box><input id=cd placeholder="رمز الغرفة" maxlength=4 style="text-transform:uppercase"><button data-a=join>انضمام</button></div><p id=er class=mu></p>`}
-function lobby(i){const h=S.host==uid;
- return`<div class=top><b>الغرفة ${room}</b><small>شارك الرمز مع أصدقائك</small></div>
-<div class=box>${S.pl.map(p=>esc(p.n)).join('، ')}<br><small>${S.pl.length} لاعبين</small></div>
-${i<0?'<button class=go data-a=join2>ادخل الغرفة</button>':''}
+const POS={2:[[50,86],[50,12]],3:[[50,86],[87,40],[13,40]],4:[[50,86],[87,50],[50,12],[13,50]],5:[[50,86],[87,56],[74,13],[26,13],[13,56]],6:[[50,86],[87,64],[87,26],[50,10],[13,26],[13,64]]};
+function home(){return`<div class=lamps>${LAMP}${LAMP}${LAMP}</div><h1>أصدقاء السوء</h1><p style="text-align:center;opacity:.8;margin:0">لعبة خداع وتخمين، من 2 إلى 6 لاعبين</p>
+<div class=box><input id=nm placeholder="اكتب اسمك الحقيقي" maxlength=14 value="${esc(localStorage.n||'')}">
+<button class=go data-a=new>إنشاء غرفة</button></div>
+<div class=box><input id=cd placeholder="رمز الغرفة" maxlength=4 style="text-transform:uppercase"><button data-a=join>انضمام</button></div><p id=er style="color:#ffb199;text-align:center"></p>`}
+function lobby(i){const h=S.host==uid,me=S.pl[i];
+ return`<div class=lamps>${LAMP}${LAMP}${LAMP}</div><div class=box><div class=top><b>الغرفة ${room}</b><small>شارك الرمز مع أصدقائك</small></div></div>
+<div class=box>${S.pl.map(p=>`<span class=chip>${avs(p.a)} ${esc(p.n)}</span>`).join('')}</div>
+${i<0?'<button class=go data-a=join2>ادخل الغرفة</button>':`<div class=box>اختر شخصيتك:<br>${AV.map((_,a)=>`<button data-a=av data-v=${a} class="${me.a==a?'on':''}" style="padding:2px;border-radius:50%">${avs(a)}</button>`).join('')}</div>`}
 ${h?`<div class=box>عدد المباريات<select data-a=M>${[1,3,5,7].map(x=>`<option ${S.M==x?'selected':''}>${x}</option>`).join('')}</select>
 الطور<select data-a=mode><option value=pro ${S.mode=='pro'?'selected':''}>احترافي</option><option value=easy ${S.mode=='easy'?'selected':''}>سهل</option></select></div>
-<button class=go data-a=start ${S.pl.length<2?'disabled':''}>ابدأ اللعب</button>`:'<p class=mu>بانتظار المضيف ليبدأ…</p>'}`}
-function over(i){const P=S.pl,r=S.res,mx=Math.max(...P.map(p=>p.sc)),mn=Math.min(...P.map(p=>p.sc)),done=S.pd>=S.M&&P.filter(p=>p.sc==mx).length==1;
- let h=`<h1>${done?'نهاية البطولة':'نهاية المباراة '+S.pd}</h1><div class=box>الخاسر: ${r.L.map(j=>esc(P[j].n)).join('، ')}<br>الفائز: ${r.W.length?r.W.map(j=>esc(P[j].n)).join('، '):'لا أحد'}</div>
-<div class=box>${P.map(p=>`${esc(p.n)}: ${p.sc}`).join('<br>')}<br><small>الرصيد: الخسارة +1 والفوز −1</small></div>`;
+<button class=go data-a=start ${S.pl.length<2?'disabled':''}>ابدأ اللعب</button>`:'<p style="text-align:center;opacity:.8">بانتظار المضيف ليبدأ…</p>'}`}
+function over(i){const P=S.pl,r=S.res,mx=Math.max(...P.map(p=>p.sc)),mn=Math.min(...P.map(p=>p.sc)),done=S.pd>=S.M&&P.filter(p=>p.sc==mx).length==1,L=j=>`<span class=chip>${avs(P[j].a)} ${esc(P[j].n)}</span>`;
+ let h=`<h1>${done?'نهاية البطولة':'نهاية المباراة '+S.pd}</h1><div class=box>الخاسر: ${r.L.map(L).join('')}<br>الفائز: ${r.W.length?r.W.map(L).join(''):'لا أحد'}</div>
+<div class=box>${P.map(p=>`<span class=chip>${avs(p.a)} ${esc(p.n)}: <b>${p.sc}</b></span>`).join('<br>')}<br><small>الرصيد: الخسارة +1 والفوز −1</small></div>`;
  if(done)h+=`<div class=box>خاسر البطولة: ${P.filter(p=>p.sc==mx).map(p=>esc(p.n)).join('، ')}<br>الفائز: ${P.filter(p=>p.sc==mn).map(p=>esc(p.n)).join('، ')}</div>`;
  else if(S.host==uid)h+=`<button class=go data-a=next>${S.pd>=S.M?'مباراة إضافية':'المباراة التالية'}</button>`;
- else h+='<p class=mu>بانتظار المضيف…</p>';
+ else h+='<p style="text-align:center">بانتظار المضيف…</p>';
  return h}
-function prompt(q,i){const P=S.pl,b=(v,t)=>`<button data-a=a data-v="${v}">${t}</button>`;let h='<p><b>اختر:</b></p>';
- if(q.k=='tox')h+=q.c.map(j=>b(j,esc(P[j].n))).join('');
- if(q.k=='sha')h+=P.map((p,j)=>j!=i&&p.h.length?b(j,esc(p.n)+' ('+p.h.length+')'):'').join('');
- if(q.k=='dra')h+=P[i].y.map((c,j)=>b(j,N[c.c])).join('');
- if(q.k=='mal')h+='<p class=mu>بطاقات خصمك:</p>'+P[q.t].h.map(c=>b(c.i,N[c.c]+(c.p?' ★':''))).join('');
- if(q.k=='mud')h+='<p class=mu>ضع بطاقة إضافية من يدك:</p>'+P[i].h.map(c=>b(c.i,N[c.c])).join('');
+function seat(j,me){const P=S.pl,p=P[j],n=P.length,k=(j-(me<0?0:me)+n)%n,[x,y]=POS[n][k],b=bubs[j]&&bubs[j].u>Date.now()?bubs[j].t:'';
+ const cl=(y<30?' dn':'')+(x<30?' bl':x>70?' br':'');
+ return`<div class="seat${S.turn==j?' t':''}${j==me?' me':''}" style="left:${x}%;top:${y}%">${b?`<div class="bub${cl}">${esc(b)}</div>`:''}${avs(p.a)}<span class=nm>${esc(p.n)} <small>(${p.h.length})</small></span><div class=yd>${p.y.map(c=>`<img src="${img(c)}" alt="${N[c.c]}" data-a=z data-v="${img(c)}">`).join('')}</div></div>`}
+const chipP=(j,a,v,x)=>`<button data-a=${a} data-v=${j} class="chip ${x||''}">${avs(S.pl[j].a)} ${esc(S.pl[j].n)}</button>`;
+function prompt(q,i){const P=S.pl;let h='<p><b>اختر:</b></p>';
+ if(q.k=='tox')h+=q.c.map(j=>chipP(j,'a')).join('');
+ if(q.k=='sha')h+=P.map((p,j)=>j!=i&&p.h.length?chipP(j,'a'):'').join('');
+ if(q.k=='dra')h+=P[i].y.map((c,j)=>thumb(c,'a',j)).join('');
+ if(q.k=='mal')h+='<p class=log>بطاقات خصمك:</p>'+P[q.t].h.map(c=>thumb(c,'a',c.i)).join('');
+ if(q.k=='mud')h+='<p class=log>ضع بطاقة إضافية من يدك:</p>'+P[i].h.map(c=>thumb(c,'a',c.i)).join('');
+ if(q.k=='hir'){const t=q.a.length;h+=`<p>${['من يلعب الدور؟','من خصمه؟','من يخمّن عن الخصم؟'][t]}</p>`+P.map((p,j)=>j==i||q.a.includes(j)||(t==0&&!p.h.length)?'':chipP(j,'a')).join('')}
  return h}
-function game(i){const P=S.pl,q=S.pend,r=S.rnd,my=S.turn==i&&!q&&!r;
- let h=`<div class=top><b>${room}</b><small>${P.map(p=>esc(p.n)+' '+p.sc).join(' · ')}</small></div>`;
- P.forEach((p,j)=>{h+=`<div class="pl${S.turn==j?' t':''}"><b>${esc(p.n)}</b>${j==i?' (أنت)':''} <small>اليد ${p.h.length}</small><div class=ys>${p.y.map(chip).join('')||'<small>ساحة فارغة</small>'}</div></div>`});
+function game(i){const P=S.pl,q=S.pend,r=S.rnd,my=S.turn==i&&!q&&!r,gi=r?(r.g!=null?r.g:r.t):-1;
+ let h=`<div class=top><b>${room}</b><div class=sc>${P.map(p=>`<b>${esc(p.n)} ${p.sc}</b>`).join('')}</div></div>`;
+ h+=`<div class=tbl>${P.map((_,j)=>seat(j,i)).join('')}<div class=ctr>${r?`${BACK}<div>ادّعى: <b>${N[r.cl]}</b></div>`:''}</div></div>`;
  let ap='';
  if(q)ap=q.w==i?prompt(q,i):`<p>بانتظار ${esc(P[q.w].n)}…</p>`;
- else if(r)ap=r.t==i?`<p>${esc(P[r.o].n)} يقول إن بطاقته <b>${N[r.cl]}</b></p><button data-a=g data-v=1>صح</button><button data-a=g data-v=0>خطأ</button>`:`<p>${esc(P[r.t].n)} يخمّن الآن…</p>`;
- else if(my){if(S.forced!=null)ui.card=S.forced;
-  ap=`<p><b>دورك</b>${S.forced!=null?' <small>(بطاقة مفروضة)</small>':''}</p>خصمك:<br>`+P.map((p,j)=>j==i?'':`<button data-a=o data-v=${j} class="${ui.opp==j?'on':''}" ${P.length>2&&j==S.prev?'disabled':''}>${esc(p.n)}</button>`).join('')
-  +'<br>ستقول إن البطاقة:<br>'+S.ch.map(c=>`<button data-a=l data-v=${c} class="${ui.cl==c?'on':''}">${N[c]}</button>`).join('')
-  +`<br><button class=go data-a=p ${ui.opp==null||ui.card==null||ui.cl==null?'disabled':''}>العب البطاقة</button>`}
+ else if(r)ap=gi==i?`<p>${esc(P[r.o].n)} يقول إن بطاقته <b>${N[r.cl]}</b>${r.g!=null?` (تخمّن نيابة عن ${esc(P[r.t].n)})`:''}</p><button class=go data-a=g data-v=1>صح</button><button data-a=g data-v=0>خطأ</button>`:`<p>${esc(P[gi].n)} يخمّن الآن…</p>`;
+ else if(my){if(S.forced!=null)ui.card=S.forced;if(S.hir)ui.opp=S.hir.t;
+  const oc=S.hir?`خصمك: ${chipP(S.hir.t,'x','','on')} ويخمّن عنه ${esc(P[S.hir.g].n)}`:'خصمك:<br>'+P.map((p,j)=>{if(j==i)return'';const bl=P.length>2&&j==S.prev;return `<button data-a=o data-v=${j} class="chip${ui.opp==j?' on':''}"${bl?' disabled':''}>${avs(p.a)} ${esc(p.n)}</button>`}).join('');
+  ap=`<p><b>دورك</b>${S.forced!=null?' <small>(بطاقة مفروضة)</small>':''}</p>${oc}<br>ستقول إن البطاقة:<br>`+S.ch.map(c=>`<button data-a=l data-v=${c} class="${ui.cl==c?'on':''}">${N[c]}</button>`).join('')+`<br><button class=go data-a=p ${ui.opp==null||ui.card==null||ui.cl==null?'disabled':''}>العب البطاقة</button>`}
  else ap=`<p>الدور عند ${esc(P[S.turn].n)}</p>`;
  h+=`<div class=box>${ap}</div>`;
- h+=`<div class=box><small>يدك</small><div class=ys>${P[i].h.map(c=>my&&!q?`<button data-a=c data-v=${c.i} class="${ui.card==c.i?'on':''}" ${S.forced!=null&&S.forced!=c.i?'disabled':''}>${N[c.c]}${c.p?' ★':''}</button>`:`<span class="c${c.p?' s':''}">${N[c.c]}${c.p?' ★':''}</span>`).join('')}</div></div>`;
- h+=`<div class=log>${S.log.slice(0,4).map(esc).join('<br>')}</div>`;
+ h+=`<div class=hand>${P[i].h.map(c=>`<img class="hc${ui.card==c.i&&my?' on':''}${S.forced!=null&&S.forced!=c.i&&my?' dim':''}" src="${img(c)}" alt="${N[c.c]}" data-a="${my&&!q?'c':'z'}" data-v="${my&&!q?c.i:img(c)}">`).join('')}</div>`;
+ h+=`<div class=log>اضغط على أي بطاقة لتكبيرها (في دورك اضغط عليها مرتين)</div>`;
  return h}
 function R(){const a=document.getElementById('app');
  if(!ref){a.innerHTML=home();return}
- if(!S){a.innerHTML='<p>جارٍ التحميل…</p>';return}
+ if(!S){a.innerHTML='<p style="text-align:center">جارٍ التحميل…</p>';return}
  const i=meIx();a.innerHTML=S.ph=='lobby'?lobby(i):S.ph=='me'?over(i):game(i)}
 
+const showZ=src=>{const z=document.getElementById('zoom');z.innerHTML=`<img src="${src}">`;z.style.display='flex'};
+document.getElementById('zoom').onclick=e=>e.currentTarget.style.display='none';
 document.addEventListener('change',e=>{const a=e.target.dataset.a;if(!a)return;const v=e.target.value;
  if(a=='M')act(s=>{s.M=+v});if(a=='mode')act(s=>{s.mode=v})});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName=='SELECT')return;
+const goodName=n=>n.length>=2;
+function setBusy(b,t){busy=b;document.querySelectorAll('[data-a=new],[data-a=join]').forEach(x=>{x.disabled=!!b});const e=document.getElementById('er');if(e&&t!==undefined)e.textContent=t}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName=='SELECT'||b.disabled)return;
  const a=b.dataset.a,v=b.dataset.v,g=id=>document.getElementById(id);
- if(a=='new'||a=='join'){const n=(g('nm').value||'').trim()||'لاعب';localStorage.n=n;
-  if(!db){g('er')?(g('er').textContent='أضف إعدادات Firebase أولاً'):0;return}
-  if(a=='new'){const c=Math.random().toString(36).slice(2,6).toUpperCase();db.ref('rooms/'+c).set(JSON.stringify(newS(n))).then(()=>listen(c))}
-  else{const c=(g('cd').value||'').trim().toUpperCase();db.ref('rooms/'+c).once('value').then(sn=>{
-   if(!sn.exists()){g('er').textContent='لا توجد غرفة بهذا الرمز';return}
-   listen(c);act(s=>{if(s.ph=='lobby'&&s.pl.length<6&&!s.pl.some(p=>p.id==uid))s.pl.push({id:uid,n,h:[],y:[],sc:0})})})}return}
- if(a=='join2')return act(s=>{if(s.ph=='lobby'&&s.pl.length<6&&!s.pl.some(p=>p.id==uid))s.pl.push({id:uid,n:localStorage.n||'لاعب',h:[],y:[],sc:0})});
+ if(a=='z')return showZ(v);
+ if(a=='new'||a=='join'){if(busy)return;const n=(g('nm').value||'').trim();
+  if(!goodName(n)){g('er').textContent='اكتب اسمك الحقيقي (حرفان على الأقل) لننادي عليك به في اللعبة';return}
+  localStorage.n=n;if(!db){g('er').textContent='إعدادات Firebase غير مضبوطة';return}
+  const av=rnd(8);
+  if(a=='new'){setBusy(1,'جارٍ إنشاء الغرفة…');const c=Math.random().toString(36).slice(2,6).toUpperCase();
+   db.ref('rooms/'+c).set(JSON.stringify(newS(n,av)));listen(c);busy=0}
+  else{const c=(g('cd').value||'').trim().toUpperCase();setBusy(1,'جارٍ البحث عن الغرفة…');db.ref('rooms/'+c).once('value').then(sn=>{
+   if(!sn.exists()){setBusy(0,'لا توجد غرفة بهذا الرمز');return}
+   const s0=JSON.parse(sn.val());
+   if(s0.pl.some(p=>p.n.toLowerCase()==n.toLowerCase()&&p.id!=uid)){setBusy(0,'هذا الاسم مستخدم في الغرفة، اكتب اسماً آخر');return}
+   listen(c);busy=0;act(s=>{if(s.ph=='lobby'&&s.pl.length<6&&!s.pl.some(p=>p.id==uid))s.pl.push({id:uid,n,a:av,h:[],y:[],sc:0})})})}return}
+ if(a=='join2')return act(s=>{if(s.ph=='lobby'&&s.pl.length<6&&!s.pl.some(p=>p.id==uid))s.pl.push({id:uid,n:localStorage.n||'لاعب',a:rnd(8),h:[],y:[],sc:0})});
+ if(a=='av')return act(s=>{const p=s.pl.find(p=>p.id==uid);if(p)p.a=+v});
  if(a=='start'||a=='next')return act(s=>{if(s.host==uid)deal(s)});
- if(a=='o'){ui.opp=+v;return R()}if(a=='c'){ui.card=+v;return R()}if(a=='l'){ui.cl=+v;return R()}
+ if(a=='o'){ui.opp=+v;return R()}
+ if(a=='c'){if(ui.card==+v)return showZ(b.src);ui.card=+v;return R()}
+ if(a=='l'){ui.cl=+v;return R()}
  if(a=='p'){const o=ui.opp,c=ui.card,l=ui.cl;ui={opp:null,card:null,cl:null};
   return act(s=>{if(s.pl[s.turn].id==uid&&!s.rnd&&!s.pend&&s.ph=='play')play(s,o,c,l)})}
- if(a=='g')return act(s=>{if(s.rnd&&s.pl[s.rnd.t].id==uid)guess(s,+v)});
+ if(a=='g')return act(s=>{const r=s.rnd;if(r&&s.pl[r.g!=null?r.g:r.t].id==uid)guess(s,+v)});
  if(a=='a')return act(s=>{if(s.pend&&s.pl[s.pend.w].id==uid)ans(s,+v)})});
 
-if(CFG.apiKey){firebase.initializeApp(CFG);db=firebase.database()}
+if(CFG.apiKey){firebase.initializeApp(CFG);db=firebase.database();db.ref('.info/connected').on('value',()=>{})}
 R();
 </script>
 </body>
