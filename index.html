@@ -1788,5 +1788,83 @@ R();
 .rule-card .rc-thumb{background:transparent;padding:0}
 #hover-preview .hp-img{background:transparent;padding:0}
 </style>
+<script>
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`
+  [data-a=join2]{display:none!important}
+  .claim-row{display:flex;align-items:center;gap:10px}
+  .claim-img{width:60px;height:82px;object-fit:cover;border-radius:9px;box-shadow:0 0 0 2px #ffe184,0 0 16px #ffb733;animation:cglow 1.2s ease-in-out infinite alternate}
+  @keyframes cglow{to{box-shadow:0 0 0 3px #fff2a6,0 0 26px #ffcf4a}}
+  .log-it{display:flex;gap:9px;align-items:center;background:#2d0c08;border:1.5px solid #6b2419;border-radius:11px;padding:7px;margin-bottom:8px}
+  .log-it img{width:40px;height:54px;object-fit:cover;border-radius:6px;flex:none}
+  .log-it b{color:var(--gold-hi);font:400 15px Lalezar,Cairo}
+  .log-it p{margin:2px 0 0;font-size:12px;line-height:1.4}`;
+  document.head.appendChild(st);
+
+  /* ---- سجل الحركات ---- */
+  let logs=[],lastId=null,logRoom=null,claim='';
+  const lb=document.createElement('div');lb.id='log-backdrop';lb.className='modal-backdrop';document.body.appendChild(lb);
+  lb.onclick=e=>{if(e.target===lb||e.target.id==='logclose')lb.classList.remove('open')};
+  function showLog(){
+    lb.innerHTML=`<div class="modal"><div class="modal-hd"><b>📜 آخر الحركات</b><button class="icon-btn" id="logclose">✕ إغلاق</button></div><div class="modal-body">${logs.length?logs.map(l=>`<div class="log-it"><img src="c${l.c}-${l.p?'s':'m'}.webp"><div><b>${esc(l.t)}</b><p>${l.cl?'الادّعاء: '+esc(l.cl)+' — ':''}${esc(l.s)}</p></div></div>`).join(''):'<p>لا توجد حركات بعد</p>'}</div></div>`;
+    lb.classList.add('open');
+  }
+  const _fxr=fxr;
+  fxr=function(){
+    if(room!==logRoom){logRoom=room;logs=[];lastId=null;claim=''}
+    if(S){
+      if(S.rnd)claim=N[S.rnd.cl];
+      if(S.rev&&S.rev.id!==lastId){
+        lastId=S.rev.id;
+        logs.unshift({t:S.rev.title,s:S.rev.sub,c:S.rev.c,p:S.rev.p,cl:claim});
+        logs.length=Math.min(logs.length,5);claim='';
+      }
+    }
+    _fxr();
+  };
+
+  /* ---- الانضمام المباشر بالرابط ---- */
+  function fillJoin(c){
+    const cd=document.getElementById('cd'),b=document.querySelector('[data-a=join]');
+    if(!cd||!b)return false;cd.value=c;b.click();return true;
+  }
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#logbtn'))return showLog();
+    const b=e.target.closest('[data-a=copy]');
+    if(b&&room){
+      e.stopPropagation();
+      const link=location.origin+location.pathname+'?r='+room;
+      const txt='🎴 أصدقاء السوء — انضم لغرفتي:\n'+link+'\nالرمز: '+room;
+      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject())
+        .then(()=>toast('تم نسخ رابط الدعوة 🔗 الرمز: '+room)).catch(()=>toast('الرمز: '+room));
+    }
+  },true);
+
+  const rp=new URLSearchParams(location.search).get('r');
+  if(rp&&/^[A-Za-z0-9]{3,4}$/.test(rp)){
+    setTimeout(()=>{if(!room)fillJoin(rp.toUpperCase());history.replaceState(null,'',location.pathname)},1500);
+  }
+
+  /* ---- تعديلات الواجهة بعد كل رسم ---- */
+  let joining=false;
+  const _R=R;
+  R=function(){
+    _R();
+    const ta=document.querySelector('.top-actions');
+    if(ta&&!document.getElementById('logbtn'))ta.insertAdjacentHTML('afterbegin','<button class="icon-btn" id="logbtn" title="آخر الحركات">📜</button>');
+    const cc=document.querySelector('.ctr-card');
+    if(cc&&S&&S.rnd&&!cc.parentNode.classList.contains('claim-row')){
+      const w=document.createElement('div');w.className='claim-row';
+      cc.parentNode.insertBefore(w,cc);w.appendChild(cc);
+      w.insertAdjacentHTML('beforeend',`<img class="claim-img" src="c${S.rnd.cl}-m.webp" alt="">`);
+    }
+    if(S&&S.ph==='lobby'&&meIx()<0&&!(S.kicked||[]).includes(uid)&&!joining){
+      joining=true;setTimeout(()=>joining=false,2000);
+      const b=document.querySelector('[data-a=join2]');if(b)b.click();
+    }
+  };
+})();
+</script>
 </body>
 </html>
