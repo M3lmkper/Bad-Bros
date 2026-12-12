@@ -1724,5 +1724,54 @@ if(CFG.apiKey&&typeof firebase!=='undefined'){
 }
 R();
 </script>
+<script>
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`
+  .opp-fan{display:none!important}
+  .yard-zone{position:absolute;z-index:5;display:block}
+  .seat.side-top .yard-zone{top:calc(100% + 4px);bottom:auto;left:50%;right:auto;transform:translateX(-50%)}
+  .seat.side-right .yard-zone{right:calc(100% + 6px);left:auto;top:50%;bottom:auto;transform:translateY(-50%)}
+  .seat.side-left .yard-zone{left:calc(100% + 6px);right:auto;top:50%;bottom:auto;transform:translateY(-50%)}
+  .my-yard-wrap{display:block}
+  .yard-grp{position:relative}
+  .yard-in{position:absolute;left:50%;top:50%}
+  .ycol{position:absolute;top:0}
+  .yard-card{position:absolute!important;left:0;margin:0!important;box-shadow:0 -2px 5px #0009}
+  .yard-card .yc-inner{height:100%}
+  `;
+  document.head.appendChild(st);
+
+  const YW=31,YH=42,YO=10,YG=4;
+  let curRot=0;
+  renderYardCardsHtml=function(p,canPick){
+    if(!p.y||!p.y.length)return'';
+    const cols=[];
+    p.y.forEach(c=>{let g=cols.find(x=>x.c===c.c);if(!g)cols.push(g={c:c.c,l:[]});g.l.push(c)});
+    const mx=Math.max(...cols.map(g=>g.l.length));
+    const W=cols.length*(YW+YG)-YG,H=YH+(mx-1)*YO,sw=curRot===90||curRot===-90;
+    const inner=cols.map((g,k)=>`<div class="ycol" style="left:${k*(YW+YG)}px;width:${YW}px;height:${YH+(g.l.length-1)*YO}px">`+
+      g.l.map((c,n)=>`<div class="yard-card${g.l.length>=3?' danger':''}${canPick?' pickable':''}" style="top:${n*YO}px;z-index:${n+1};width:${YW}px;height:${YH}px" data-a="${canPick?'a':'zc'}" data-v="${canPick?c.i:c.c+'|'+(c.p?1:0)}" title="${N[c.c]}"><div class="yc-inner"><img src="${img(c)}" alt="${N[c.c]}"></div></div>`).join('')+'</div>').join('');
+    return`<div class="yard-grp" style="width:${sw?H:W}px;height:${sw?W:H}px"><div class="yard-in" style="width:${W}px;height:${H}px;transform:translate(-50%,-50%) rotate(${curRot}deg)">${inner}</div></div>`;
+  };
+
+  const _seat=seat;
+  seat=function(j,me){
+    const n=S.pl.length,k=(j-(me<0?0:me)+n)%n;
+    const side=seatSide(j,me,POS[n][k][0]);
+    curRot=j===me?0:({top:180,right:-90,left:90}[side]||0);
+    let h=_seat(j,me);
+    curRot=0;
+    if(j===me)h=h.replace('class="bub"','class="bub br"');
+    return h;
+  };
+
+  const _R=R;
+  R=function(){
+    if(typeof S!=='undefined'&&S&&S.pl&&!presMap[uid])S.pl.forEach(p=>{presMap[p.id]=presMap[p.id]||1});
+    _R();
+  };
+})();
+</script>
 </body>
 </html>
