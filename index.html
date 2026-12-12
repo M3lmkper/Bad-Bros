@@ -1866,5 +1866,117 @@ R();
   };
 })();
 </script>
+<script>
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`.claim-img{display:none!important}.seat-kick{display:none!important}`;
+  document.head.appendChild(st);
+
+  /* ---- حركة البطاقة إلى المنتصف ---- */
+  function fly(r,src){
+    const c=document.querySelector('.center-stage');if(!c)return;
+    const t=c.getBoundingClientRect(),w=src?r.width:44,h=src?r.height:60;
+    const L=src?r.left:r.left+r.width/2-w/2,T=src?r.top:r.top+r.height/2-h/2;
+    const el=document.createElement('div');
+    el.style.cssText=`position:fixed;z-index:70;pointer-events:none;border-radius:9px;overflow:hidden;left:${L}px;top:${T}px;width:${w}px;height:${h}px;box-shadow:0 8px 20px #000a`;
+    el.innerHTML=src?`<img src="${src}" style="width:100%;height:134%;object-fit:cover;object-position:50% 0">`:BACK;
+    if(!src)el.firstChild.style.cssText='width:100%;height:100%;display:block';
+    document.body.appendChild(el);
+    el.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${t.left+t.width/2-(L+w/2)}px,${t.top+t.height/2-(T+h/2)}px) scale(1.25)`,opacity:.9}],{duration:420,easing:'ease-in-out'}).onfinish=()=>el.remove();
+  }
+  let lastRnd=null;
+
+  /* ---- اللاعبون الآليون ---- */
+  const BN=['بوت سمير','بوت ليلى','بوت كريم','بوت نهى','بوت هاني'];
+  const fillBots=()=>{if(S&&S.pl)S.pl.forEach(p=>{if(p.bot)presMap[p.id]=1})};
+  const botsNow=s=>{
+    const P=s.pl,q=s.pend,r=s.rnd;let a;
+    if(q)a=q.k==='abu'?q.rem:[q.w];else if(r)a=[r.g!=null?r.g:r.t];else a=[s.turn];
+    return a.filter(i=>P[i]&&P[i].bot);
+  };
+  function botMove(s){
+    const b=botsNow(s),q=s.pend,P=s.pl;if(!b.length)return;
+    if(q&&q.k==='abu'){
+      b.forEach(i=>{
+        if(!s.pend)return;
+        const pl=P[i],arr=q.act==='down'?pl.h:pl.y;
+        if(arr.length)ans(s,arr[rnd(arr.length)].i,i);
+        else{const k=q.rem.indexOf(i);if(k>=0)q.rem.splice(k,1);if(!q.rem.length){s.pend=null;fin(s)}}
+      });
+      return;
+    }
+    s.dl=serverNow()-1;autoAct(s);
+  }
+  setInterval(()=>{
+    if(!S||!ref||S.ph!=='play'||!S.pl.some(p=>p.bot))return;
+    const hum=S.pl.filter(p=>!p.bot),on=hum.filter(p=>presMap[p.id]),drv=on[0]||hum[0];
+    if(!drv||drv.id!==uid)return;
+    const h=S.pl.find(p=>p.id===S.host);
+    if(h&&h.bot)act(s=>{const x=s.pl.find(p=>p.id===s.host);if(x&&x.bot)s.host=uid});
+    if(!botsNow(S).length||serverNow()-S.upd<1600)return;
+    act(s=>{if(s.ph==='play'&&serverNow()-s.upd>=1500)botMove(s)});
+  },900);
+
+  const _rpm=renderPlayersModal;
+  renderPlayersModal=function(){fillBots();_rpm()};
+
+  /* ---- المشاهدون ---- */
+  let bypass=false;
+  const _dr=detachRoom;
+  detachRoom=function(){localStorage.removeItem('specRoom');_dr()};
+  document.addEventListener('click',e=>{
+    const jb=e.target.closest('[data-a=join]');
+    if(jb&&!bypass&&!jb.disabled){
+      const c=((document.getElementById('cd')||{}).value||'').trim().toUpperCase();
+      if(c.length>=3&&db){
+        e.stopPropagation();
+        const orig=()=>{bypass=true;jb.click();bypass=false};
+        db.ref('rooms/'+c).once('value').then(sn=>{
+          let spec=false;
+          if(sn.exists()){try{const s0=JSON.parse(sn.val());spec=s0.ph!=='lobby'&&!s0.pl.some(p=>p.id===uid)&&!(s0.kicked||[]).includes(uid)}catch(_){}}
+          if(spec){listen(c);localStorage.specRoom=c;toast('👁 دخلت كمشاهد')}else orig();
+        }).catch(orig);
+        return;
+      }
+    }
+    if(e.target.closest('#botbtn')){
+      act(s=>{
+        if(s.host!==uid||s.ph!=='lobby'||s.pl.length>=6)return;
+        const n=BN.find(x=>!s.pl.some(p=>p.n===x))||'بوت';
+        s.pl.push({id:'bot_'+Math.random().toString(36).slice(2,7),n,a:rnd(8),h:[],y:[],sc:0,bot:1});
+      });
+      return;
+    }
+    if(e.target.closest('[data-a=p]')){
+      const c=document.querySelector('.hc-card.on'),im=c&&c.querySelector('img');
+      if(c&&im)fly(c.getBoundingClientRect(),im.src);
+    }
+  },true);
+  setTimeout(()=>{
+    const c=localStorage.specRoom;if(!c||room||!db)return;
+    db.ref('rooms/'+c).once('value').then(sn=>{if(sn.exists()){listen(c);localStorage.specRoom=c}else localStorage.removeItem('specRoom')});
+  },2500);
+
+  /* ---- بعد كل رسم ---- */
+  const _R=R;
+  R=function(){
+    fillBots();_R();
+    if(S&&S.ph==='lobby'&&S.host===uid&&S.pl.length<6&&!document.getElementById('botbtn')){
+      const sb=document.querySelector('[data-a=start]');
+      if(sb)sb.insertAdjacentHTML('beforebegin','<button id="botbtn" class="ghost" style="width:100%;margin:4px 0 8px">🤖 إضافة لاعب آلي</button>');
+    }
+    if(S&&S.rnd){
+      const k=S.rid+'-'+S.rnd.o+'-'+S.rnd.card.i;
+      if(k!==lastRnd){
+        lastRnd=k;
+        if(S.rnd.o!==meIx()){
+          const sEl=document.querySelectorAll('.seat')[S.rnd.o],av=sEl&&sEl.querySelector('.av');
+          if(av)fly(av.getBoundingClientRect(),null);
+        }
+      }
+    }
+  };
+})();
+</script>
 </body>
 </html>
